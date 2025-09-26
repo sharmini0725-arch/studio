@@ -272,7 +272,7 @@ export default function FirestoreFeastPage() {
           {cart.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
               <ShoppingCart className="h-16 w-16 mb-4" />
-              <p className="font-semibold">Your cart is empty</p>
+              <p className="font-semibold">Briyani veg and non-veg</p>
               <p className="text-sm">Add items from the menu to get started.</p>
             </div>
           ) : (
