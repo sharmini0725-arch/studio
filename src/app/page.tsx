@@ -227,7 +227,7 @@ export default function FirestoreFeastPage() {
         <div className="flex items-center gap-4 mb-8">
             <ChefHat className="w-10 h-10 text-primary"/>
             <h1 className="text-4xl md:text-5xl font-headline font-bold text-foreground">
-            Firestore Feast
+            MINI Kitchen
             </h1>
         </div>
         
