@@ -54,17 +54,6 @@ export default function FirestoreFeastPage() {
 
   // --- FIREBASE INITIALIZATION & AUTHENTICATION ---
   useEffect(() => {
-    if (!auth) {
-        console.error('Firebase is not initialized.');
-        toast({
-            title: 'Configuration Error',
-            description: 'Firebase is not configured. The app will not work.',
-            variant: 'destructive',
-        });
-        setLoading(false);
-        return;
-    }
-
     const unsubscribe = onAuthStateChanged(auth, (user) => {
         if (user) {
             setUser(user);
@@ -81,12 +70,15 @@ export default function FirestoreFeastPage() {
 
   // --- REAL-TIME MENU FETCHING ---
   useEffect(() => {
-    if (!db || !user) {
-      if(user) { // Only show error if user is authenticated but db is not available
-        toast({ title: "Error Fetching Menu", description: "Could not connect to the database.", variant: "destructive" });
-      }
+    if (!user) {
       setLoading(false);
       return;
+    }
+    
+    if (!db) {
+        toast({ title: "Error Fetching Menu", description: "Could not connect to the database.", variant: "destructive" });
+        setLoading(false);
+        return;
     }
 
     const menuCollection = collection(db, "menu");
@@ -101,7 +93,7 @@ export default function FirestoreFeastPage() {
     });
 
     return () => unsubscribe();
-  }, [db, user, toast]);
+  }, [user, toast]);
 
   // --- DERIVED STATE & CALCULATIONS ---
   const groupedMenu = useMemo(() => {
@@ -264,8 +256,7 @@ export default function FirestoreFeastPage() {
             </div>
           )) : (
             <div className="text-center py-20">
-              <h2 className="text-2xl font-semibold text-muted-foreground">The kitchen is currently closed.</h2>
-              <p className="text-muted-foreground mt-2">Please check back later for our delicious menu!</p>
+              <p className="text-2xl font-semibold text-muted-foreground">Home Kitchen Food Available here</p>
             </div>
           )
         )}
