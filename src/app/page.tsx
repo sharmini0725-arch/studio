@@ -3,9 +3,9 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 
 // Firebase imports
-import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, signInAnonymously, onAuthStateChanged, type User } from 'firebase/auth';
-import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp, type DocumentData, type Firestore } from 'firebase/firestore';
+import { onAuthStateChanged, type User } from 'firebase/auth';
+import { collection, onSnapshot, addDoc, serverTimestamp, type DocumentData } from 'firebase/firestore';
+import { auth, db, signInAnonymously } from '@/lib/firebase';
 
 // ShadCN UI component imports
 import { Button } from "@/components/ui/button";
@@ -42,8 +42,6 @@ export default function FirestoreFeastPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
-  const [firebaseApp, setFirebaseApp] = useState<FirebaseApp | null>(null);
-  const [db, setDb] = useState<Firestore | null>(null);
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -56,47 +54,29 @@ export default function FirestoreFeastPage() {
 
   // --- FIREBASE INITIALIZATION & AUTHENTICATION ---
   useEffect(() => {
-    const firebaseConfig = {
-      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-      authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-      projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-      storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-      messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-      appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
-    };
-
-    if (!firebaseConfig.apiKey) {
-      console.error("Firebase config is missing. Please set up your .env file.");
-      toast({
-        title: "Configuration Error",
-        description: "Firebase is not configured. The app will not work.",
-        variant: "destructive",
-      });
-      setLoading(false);
-      return;
+    if (!auth) {
+        console.error('Firebase is not initialized.');
+        toast({
+            title: 'Configuration Error',
+            description: 'Firebase is not configured. The app will not work.',
+            variant: 'destructive',
+        });
+        setLoading(false);
+        return;
     }
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      setFirebaseApp(app);
-      setDb(getFirestore(app));
-      const auth = getAuth(app);
-
-      onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
         if (user) {
-          setUser(user);
+            setUser(user);
         } else {
-          signInAnonymously(auth).catch((error) => {
-            console.error("Authentication Error:", error);
-            toast({ title: "Authentication Failed", description: error.message, variant: "destructive" });
-          });
+            signInAnonymously(auth).catch((error) => {
+                console.error("Authentication Error:", error);
+                toast({ title: "Authentication Failed", description: error.message, variant: "destructive" });
+            });
         }
-      });
-    } catch (error) {
-      console.error("Firebase Initialization Error:", error);
-      toast({ title: "Initialization Failed", description: "Could not initialize Firebase.", variant: "destructive" });
-      setLoading(false);
-    }
+    });
+
+    return () => unsubscribe();
   }, [toast]);
 
   // --- REAL-TIME MENU FETCHING ---
