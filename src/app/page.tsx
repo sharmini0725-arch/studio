@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 
 // Lucide icon imports
-import { PlusCircle, Plus, Minus, ShoppingCart, Utensils, LoaderCircle } from 'lucide-react';
+import { PlusCircle, Plus, Minus, ShoppingCart, Utensils, LoaderCircle, ChefHat } from 'lucide-react';
 
 // AI Flow import
 import { validateOrderId } from '@/ai/flows/validate-order-id';
@@ -233,7 +233,7 @@ export default function FirestoreFeastPage() {
       {/* Menu Section */}
       <main className="flex-1 p-6 md:p-8 lg:p-12">
         <div className="flex items-center gap-4 mb-8">
-            <Utensils className="w-10 h-10 text-primary"/>
+            <ChefHat className="w-10 h-10 text-primary"/>
             <h1 className="text-4xl md:text-5xl font-headline font-bold text-foreground">
             Firestore Feast
             </h1>
