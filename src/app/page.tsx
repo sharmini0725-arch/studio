@@ -273,7 +273,7 @@ export default function FirestoreFeastPage() {
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-4">
               <ShoppingCart className="h-16 w-16 mb-4" />
               <p className="font-semibold">Home Fast Delivery</p>
-              <p className="text-sm">Add items from the menu to get started.</p>
+              <p className="text-sm">Search the items do you want</p>
             </div>
           ) : (
             <ul className="divide-y divide-border p-4">
