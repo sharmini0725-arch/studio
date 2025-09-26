@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 
 // Firebase imports
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, signInWithCustomToken, onAuthStateChanged, type User } from 'firebase/auth';
+import { getAuth, signInAnonymously, onAuthStateChanged, type User } from 'firebase/auth';
 import { getFirestore, collection, onSnapshot, addDoc, serverTimestamp, type DocumentData, type Firestore } from 'firebase/firestore';
 
 // ShadCN UI component imports
@@ -56,10 +56,7 @@ export default function FirestoreFeastPage() {
 
   // --- FIREBASE INITIALIZATION & AUTHENTICATION ---
   useEffect(() => {
-    // These global variables would be injected by the environment.
-    // For demonstration, they are defined here.
-    // REPLACE WITH YOUR ACTUAL FIREBASE CONFIG.
-    const __firebase_config = {
+    const firebaseConfig = {
       apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
       authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
       projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
@@ -67,11 +64,9 @@ export default function FirestoreFeastPage() {
       messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
       appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
     };
-    // This is a placeholder for a custom token you would generate for a user.
-    const __initial_auth_token = process.env.NEXT_PUBLIC_FIREBASE_INITIAL_AUTH_TOKEN;
 
-    if (!__firebase_config.apiKey) {
-      console.error("Firebase config is missing. Please set up your .env.local file.");
+    if (!firebaseConfig.apiKey) {
+      console.error("Firebase config is missing. Please set up your .env file.");
       toast({
         title: "Configuration Error",
         description: "Firebase is not configured. The app will not work.",
@@ -82,7 +77,7 @@ export default function FirestoreFeastPage() {
     }
 
     try {
-      const app = initializeApp(__firebase_config);
+      const app = initializeApp(firebaseConfig);
       setFirebaseApp(app);
       setDb(getFirestore(app));
       const auth = getAuth(app);
@@ -90,8 +85,8 @@ export default function FirestoreFeastPage() {
       onAuthStateChanged(auth, (user) => {
         if (user) {
           setUser(user);
-        } else if (__initial_auth_token) {
-          signInWithCustomToken(auth, __initial_auth_token).catch((error) => {
+        } else {
+          signInAnonymously(auth).catch((error) => {
             console.error("Authentication Error:", error);
             toast({ title: "Authentication Failed", description: error.message, variant: "destructive" });
           });
@@ -391,3 +386,5 @@ export default function FirestoreFeastPage() {
     </div>
   );
 }
+
+    
