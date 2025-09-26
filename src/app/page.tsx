@@ -81,7 +81,13 @@ export default function FirestoreFeastPage() {
 
   // --- REAL-TIME MENU FETCHING ---
   useEffect(() => {
-    if (!db || !user) return;
+    if (!db || !user) {
+      if(user) { // Only show error if user is authenticated but db is not available
+        toast({ title: "Error Fetching Menu", description: "Could not connect to the database.", variant: "destructive" });
+      }
+      setLoading(false);
+      return;
+    }
 
     const menuCollection = collection(db, "menu");
     const unsubscribe = onSnapshot(menuCollection, (snapshot) => {

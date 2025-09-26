@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, signInAnonymously as firebaseSignInAnonymously } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { getAuth, signInAnonymously as firebaseSignInAnonymously, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -12,14 +12,25 @@ const firebaseConfig = {
 };
 
 let app: FirebaseApp;
-if (!getApps().length) {
+let auth: Auth;
+let db: Firestore;
+
+if (typeof window !== 'undefined' && !getApps().length) {
+  try {
     app = initializeApp(firebaseConfig);
-} else {
+    auth = getAuth(app);
+    db = getFirestore(app);
+  } catch (e) {
+    console.error('Failed to initialize Firebase', e);
+  }
+} else if (getApps().length) {
     app = getApp();
+    auth = getAuth(app);
+    db = getFirestore(app);
 }
 
-const auth = getAuth(app);
-const db = getFirestore(app);
-const signInAnonymously = firebaseSignInAnonymously;
+const signInAnonymously = (auth: Auth) => {
+    return firebaseSignInAnonymously(auth);
+};
 
 export { app, auth, db, signInAnonymously };
